@@ -116,8 +116,8 @@ h1 {
 .item-title {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 24px;
+  gap: 9px;
+  min-height: 30px;
   margin: 0 2px 8px;
 }
 
@@ -129,8 +129,37 @@ h1 {
   text-transform: uppercase;
 }
 
+.unit {
+  height: 30px;
+  min-width: 74px;
+  border: 1.5px solid #cdc8bd;
+  border-radius: 99px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2336463f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 9px;
+  color: #36463f;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 750;
+  outline: none;
+  padding: 0 25px 0 11px;
+  text-align: left;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.unit:focus-visible {
+  border-color: #2a826c;
+  box-shadow: 0 0 0 3px rgba(42, 130, 108, 0.14);
+}
+
+.best .unit { border-color: #9ec9bb; }
+
 .best-badge {
   display: none;
+  margin-left: auto;
   padding: 4px 8px;
   border-radius: 99px;
   background: #dff2e9;
@@ -202,6 +231,7 @@ input:focus {
 
 .result {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-width: 0;
@@ -209,13 +239,36 @@ input:focus {
   border-radius: 11px;
   background: #eef2ef;
   color: #173c35;
+  line-height: 1.1;
+  overflow: hidden;
+  padding: 0 4px;
+}
+
+.result-value {
   font-size: 1.1rem;
   font-weight: 850;
   letter-spacing: -0.02em;
-  overflow: hidden;
 }
 
+.result-unit {
+  color: #6a746f;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.result-unit:not(:empty) { margin-top: 3px; }
+
 .best .result { background: #dff2e9; color: #125844; }
+.best .result-unit { color: #3d7a68; }
+
+#mixed-note {
+  margin: 13px 6px 0;
+  color: #7b827e;
+  font-size: 0.76rem;
+  text-align: center;
+}
 
 .actions { display: flex; justify-content: center; margin-top: 20px; }
 #clear-all {
@@ -239,7 +292,11 @@ input:focus {
   }
   .column-headings { padding-left: 10px; padding-right: 10px; }
   .item-row { padding: 11px 9px; border-radius: 16px; }
-  input, .result { height: 50px; font-size: 1rem; }
+  input, .result { height: 50px; }
+  input { font-size: 1rem; }
+  .result-value { font-size: 1rem; }
+  .unit { min-width: 68px; font-size: 0.76rem; padding-left: 9px; }
+  .item-title { gap: 7px; }
   .currency { left: 8px; }
   .price { padding-left: 21px; }
 }

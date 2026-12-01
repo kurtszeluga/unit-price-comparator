@@ -31,6 +31,7 @@
           <span>Price</span><span></span><span>Quantity</span><span></span><span>Result</span>
         </div>
         <div id="rows"></div>
+        <p id="mixed-note" hidden>Volume, weight and count are ranked separately.</p>
       </section>
 
       <div class="actions">
@@ -43,6 +44,7 @@
       <article class="item-row">
         <div class="item-title">
           <span class="item-number"></span>
+          <select class="unit"></select>
           <span class="best-badge">BEST VALUE</span>
         </div>
         <div class="formula">
@@ -59,7 +61,10 @@
             <input class="quantity" type="number" min="0" step="any" inputmode="decimal" placeholder="0" />
           </label>
           <span class="operator" aria-hidden="true">=</span>
-          <output class="result" aria-live="polite">—</output>
+          <output class="result" aria-live="polite">
+            <span class="result-value">—</span>
+            <span class="result-unit"></span>
+          </output>
         </div>
       </article>
     </template>
