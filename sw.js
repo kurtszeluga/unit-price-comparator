@@ -1,4 +1,4 @@
-const CACHE_NAME = 'price-compare-v7';
+const CACHE_NAME = 'price-compare-v8';
 const APP_FILES = [
   './',
   './index.html',

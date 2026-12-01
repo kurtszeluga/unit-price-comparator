@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'best-price-items-v1';
+const BASE_STORAGE_KEY = 'best-price-base-unit-v1';
 const ITEM_COUNT = 4;
 const DEFAULT_UNIT = 'fl-oz';
 
@@ -19,15 +20,16 @@ const UNITS = {
 };
 
 const DIMENSIONS = {
-  volume: { label: 'Volume', display: { us: 'fl-oz', metric: 'l' } },
-  weight: { label: 'Weight', display: { us: 'oz', metric: 'kg' } },
-  count: { label: 'Count', display: { us: 'each', metric: 'each' } }
+  volume: { label: 'Volume' },
+  weight: { label: 'Weight' },
+  count: { label: 'Count' }
 };
 
 const rowsContainer = document.querySelector('#rows');
 const template = document.querySelector('#item-row-template');
 const clearButton = document.querySelector('#clear-all');
 const mixedNote = document.querySelector('#mixed-note');
+const baseSelect = document.querySelector('#base-unit-select');
 const refreshIndicator = document.querySelector('#refresh-indicator');
 const refreshMessage = refreshIndicator.querySelector('.refresh-message');
 
@@ -51,6 +53,11 @@ for (let index = 0; index < ITEM_COUNT; index += 1) {
   unit.value = UNITS[savedItems[index]?.unit] ? savedItems[index].unit : DEFAULT_UNIT;
   rowsContainer.append(fragment);
 }
+
+addUnitOptions(baseSelect);
+baseSelect.setAttribute('aria-label', 'Unit to compare prices in');
+const savedBase = localStorage.getItem(BASE_STORAGE_KEY);
+baseSelect.value = UNITS[savedBase] ? savedBase : DEFAULT_UNIT;
 
 function addUnitOptions(select) {
   Object.entries(DIMENSIONS).forEach(([dimension, { label }]) => {
@@ -91,37 +98,49 @@ function calculate() {
     };
   });
 
-  let dimensionsInUse = 0;
-
-  Object.entries(DIMENSIONS).forEach(([dimension, config]) => {
-    const group = items.filter((item) => item.perBase !== null && item.unit.dimension === dimension);
-    if (group.length === 0) return;
-    dimensionsInUse += 1;
-
-    // Show every row in one unit so the numbers can be read side by side.
-    const metric = group.filter((item) => item.unit.system === 'metric').length;
-    const display = UNITS[config.display[metric > group.length - metric ? 'metric' : 'us']];
-
-    group.forEach((item) => {
-      item.row.querySelector('.result-value').textContent = formatPrice(item.perBase * display.base);
-      item.row.querySelector('.result-unit').textContent = `per ${display.label}`;
-    });
-
-    if (group.length < 2) return;
-    const lowest = Math.min(...group.map((item) => item.perBase));
-    group.forEach((item) => {
-      if (item.perBase - lowest <= Math.max(lowest, 1) * 1e-9) item.row.classList.add('best');
-    });
-  });
+  // Everything is quoted in the one unit chosen at the top of the page.
+  const base = UNITS[baseSelect.value] ?? UNITS[DEFAULT_UNIT];
+  let skipped = 0;
 
   items.forEach((item) => {
-    if (item.perBase !== null) return;
-    item.row.querySelector('.result-value').textContent = '—';
-    item.row.querySelector('.result-unit').textContent = '';
+    const valueEl = item.row.querySelector('.result-value');
+    const unitEl = item.row.querySelector('.result-unit');
+
+    if (item.perBase === null) {
+      valueEl.textContent = '—';
+      unitEl.textContent = '';
+      return;
+    }
+
+    // A weight cannot be expressed in fluid ounces, so say so instead of guessing.
+    if (item.unit.dimension !== base.dimension) {
+      skipped += 1;
+      valueEl.textContent = '—';
+      unitEl.textContent = `not ${base.dimension}`;
+      return;
+    }
+
+    valueEl.textContent = formatPrice(item.perBase * base.base);
+    unitEl.textContent = `per ${base.label}`;
   });
 
-  mixedNote.hidden = dimensionsInUse < 2;
+  const comparable = items.filter(
+    (item) => item.perBase !== null && item.unit.dimension === base.dimension
+  );
 
+  if (comparable.length >= 2) {
+    const lowest = Math.min(...comparable.map((item) => item.perBase));
+    comparable.forEach((item) => {
+      if (item.perBase - lowest <= Math.max(lowest, 1) * 1e-9) item.row.classList.add('best');
+    });
+  }
+
+  mixedNote.hidden = skipped === 0;
+  if (skipped > 0) {
+    mixedNote.textContent = `${skipped === 1 ? 'One item is' : `${skipped} items are`} not measured by ${base.dimension}, so ${skipped === 1 ? 'it is' : 'they are'} left out.`;
+  }
+
+  localStorage.setItem(BASE_STORAGE_KEY, baseSelect.value);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(
     items.map(({ price, quantity, unitId }) => ({ price, quantity, unit: unitId }))
   ));
@@ -157,6 +176,8 @@ rowsContainer.addEventListener('input', (event) => {
   if (unitSelect) syncEmptyRows(unitSelect);
   calculate();
 });
+
+baseSelect.addEventListener('input', calculate);
 
 clearButton.addEventListener('click', () => {
   document.querySelectorAll('input').forEach((input) => { input.value = ''; });

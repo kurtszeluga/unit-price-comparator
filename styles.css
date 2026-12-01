@@ -83,6 +83,51 @@ h1 {
   line-height: 1.45;
 }
 
+.base-unit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 2px 16px;
+  padding: 11px 14px;
+  border: 1px solid #ddd6c9;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.base-unit label {
+  color: #36463f;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#base-unit-select {
+  height: 38px;
+  min-width: 96px;
+  margin-left: auto;
+  border: 1.5px solid #cdc8bd;
+  border-radius: 99px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23173c35' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 10px;
+  color: #173c35;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 800;
+  outline: none;
+  padding: 0 32px 0 14px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#base-unit-select:focus-visible {
+  border-color: #2a826c;
+  box-shadow: 0 0 0 3px rgba(42, 130, 108, 0.14);
+}
+
 .column-headings {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(92px, 1fr);
@@ -297,6 +342,9 @@ input:focus {
   .result-value { font-size: 1rem; }
   .unit { min-width: 68px; font-size: 0.76rem; padding-left: 9px; }
   .item-title { gap: 7px; }
+  .base-unit { padding: 10px 12px; gap: 8px; margin-bottom: 14px; }
+  .base-unit label { font-size: 0.74rem; }
+  #base-unit-select { height: 36px; min-width: 88px; font-size: 0.9rem; }
   .currency { left: 8px; }
   .price { padding-left: 21px; }
 }
